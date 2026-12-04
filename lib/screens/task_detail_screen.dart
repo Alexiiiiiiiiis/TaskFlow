@@ -13,7 +13,11 @@ class TaskDetailScreen extends StatelessWidget {
   const TaskDetailScreen({super.key, required this.taskId});
 
   Future<void> _edit(BuildContext context, Task task) async {
-    final Task? result = await AppRoutes.toForm(context: context, task: task);
+    final Task? result = await Navigator.pushNamed<Task>(
+      context,
+      AppRoutes.form,
+      arguments: task,
+    );
     if (result == null || !context.mounted) return;
     context.read<TaskProvider>().update(result);
   }

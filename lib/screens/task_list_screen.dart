@@ -13,7 +13,7 @@ class TaskListScreen extends StatelessWidget {
 
   /// Ouvre le formulaire en création (la modification passe par le détail).
   Future<void> _addTask(BuildContext context) async {
-    final Task? task = await AppRoutes.toForm(context: context);
+    final Task? task = await Navigator.pushNamed<Task>(context, AppRoutes.form);
     if (task == null || !context.mounted) return;
     context.read<TaskProvider>().add(task);
   }
@@ -92,7 +92,8 @@ class TaskListScreen extends StatelessWidget {
   Widget _buildItem(BuildContext context, Task task, {bool asCard = false}) {
     final Widget tile = TaskTile(
       task: task,
-      onTap: () => AppRoutes.toDetail(context: context, task: task),
+      onTap: () =>
+          Navigator.pushNamed(context, AppRoutes.detail, arguments: task.id),
     );
 
     return Dismissible(
@@ -139,7 +140,7 @@ class TaskListScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Paramètres',
-            onPressed: () => AppRoutes.toSettings(context: context),
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.settings),
           ),
         ],
       ),

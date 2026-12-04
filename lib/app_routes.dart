@@ -32,18 +32,4 @@ class AppRoutes {
     }
     return null; // route inconnue
   }
-
-  // Raccourcis de navigation, comme le NavigatorHelper du cours.
-
-  static void toDetail({required BuildContext context, required Task task}) {
-    Navigator.pushNamed(context, detail, arguments: task.id);
-  }
-
-  static void toSettings({required BuildContext context}) {
-    Navigator.pushNamed(context, settings);
-  }
-
-  static Future<Task?> toForm({required BuildContext context, Task? task}) {
-    return Navigator.pushNamed<Task>(context, form, arguments: task);
-  }
 }
