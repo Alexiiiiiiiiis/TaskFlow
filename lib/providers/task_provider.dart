@@ -7,16 +7,24 @@ class TaskProvider extends ChangeNotifier {
   final StorageService _storage = StorageService();
   final List<Task> _tasks = [];
   TaskStatus? _filter; // null = toutes les tâches
+  String _query = ''; // texte recherché, en minuscules
   bool _isLoading = false;
 
   TaskStatus? get filter => _filter;
+  String get query => _query;
   bool get isLoading => _isLoading;
   List<Task> get allTasks => List.unmodifiable(_tasks);
 
-  /// Tâches affichées : toutes, ou seulement celles du statut choisi.
-  List<Task> get tasks {
-    if (_filter == null) return allTasks;
-    return _tasks.where((t) => t.status == _filter).toList();
+  /// Tâches affichées : elles respectent le filtre de statut ET la recherche.
+  List<Task> get tasks => _tasks.where(_matches).toList();
+
+  bool _matches(Task t) {
+    final bool okStatus = _filter == null || t.status == _filter;
+    final bool okQuery =
+        _query.isEmpty ||
+        t.title.toLowerCase().contains(_query) ||
+        t.description.toLowerCase().contains(_query);
+    return okStatus && okQuery;
   }
 
   /// La tâche qui a cet id, ou null si elle n'existe plus.
@@ -78,6 +86,12 @@ class TaskProvider extends ChangeNotifier {
 
   void setFilter(TaskStatus? status) {
     _filter = status;
+    notifyListeners();
+  }
+
+  /// Enregistre la recherche en minuscules et sans espaces autour.
+  void setQuery(String value) {
+    _query = value.trim().toLowerCase();
     notifyListeners();
   }
 }
