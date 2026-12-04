@@ -25,6 +25,7 @@ class TaskTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ColorScheme colors = Theme.of(context).colorScheme;
     final bool isDone = task.status == TaskStatus.done;
     final String dueDate = DateFormat('dd/MM/yyyy').format(task.dueDate);
 
@@ -36,12 +37,12 @@ class TaskTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
           decoration: isDone ? TextDecoration.lineThrough : null,
-          color: isDone ? Colors.grey : null,
+          color: isDone ? colors.outline : null,
         ),
       ),
       subtitle: Text(
         '${task.status.label} · échéance $dueDate',
-        style: TextStyle(color: task.isOverdue ? Colors.red : null),
+        style: TextStyle(color: task.isOverdue ? colors.error : null),
       ),
       trailing: IconButton(
         icon: Icon(statusIcon()),

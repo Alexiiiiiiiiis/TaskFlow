@@ -88,6 +88,13 @@ class TaskListScreen extends StatelessWidget {
         title: const Text('TaskFlow'),
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Paramètres',
+            onPressed: () => AppRoutes.toSettings(context: context),
+          ),
+        ],
       ),
       body: provider.isLoading
           ? const Center(child: CircularProgressIndicator())
