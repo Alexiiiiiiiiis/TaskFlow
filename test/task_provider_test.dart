@@ -1,1 +1,79 @@
-void main() {}
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:taskflow/models/task.dart';
+import 'package:taskflow/providers/task_provider.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late TaskProvider provider;
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    provider = TaskProvider();
+    provider.add(
+      Task(
+        id: '1',
+        title: 'Préparer le rapport',
+        priority: Priority.high,
+        dueDate: DateTime(2026, 12, 12),
+      ),
+    );
+    provider.add(
+      Task(
+        id: '2',
+        title: 'Rapport final',
+        priority: Priority.medium,
+        status: TaskStatus.done,
+        dueDate: DateTime(2026, 12, 15),
+      ),
+    );
+    provider.add(
+      Task(
+        id: '3',
+        title: 'Faire les courses',
+        description: 'Penser au rapport de stage',
+        priority: Priority.low,
+        dueDate: DateTime(2026, 12, 20),
+      ),
+    );
+  });
+
+  test('setQuery ne tient pas compte des majuscules', () {
+    provider.setQuery('RAPPORT');
+
+    // titre OU description : les 3 tâches contiennent « rapport »
+    expect(provider.tasks.length, 3);
+
+    provider.setQuery('  final ');
+    expect(provider.tasks.map((t) => t.id), ['2']);
+  });
+
+  test('la recherche se combine avec le filtre', () {
+    provider.setQuery('rapport');
+    provider.setFilter(TaskStatus.todo);
+
+    expect(provider.tasks.map((t) => t.id), ['1', '3']);
+
+    provider.setFilter(TaskStatus.done);
+    expect(provider.tasks.map((t) => t.id), ['2']);
+  });
+
+  test('changeStatus et progression', () {
+    expect(provider.doneCount, 1);
+
+    provider.changeStatus(provider.findById('1')!); // À faire -> En cours
+    provider.changeStatus(provider.findById('1')!); // En cours -> Terminé
+
+    expect(provider.findById('1')!.status, TaskStatus.done);
+    expect(provider.doneCount, 2);
+    expect(provider.progress, closeTo(2 / 3, 0.001));
+  });
+
+  test('remove supprime la tâche', () {
+    provider.remove('3');
+
+    expect(provider.findById('3'), isNull);
+    expect(provider.allTasks.length, 2);
+  });
+}
