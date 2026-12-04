@@ -26,6 +26,14 @@
 - En cours :
 - Terminé : US1, US2, US3, US4, US5, US6, US7, US8, US10, US11, US12, US13, US14, US15, US9
 
+## Bonus réalisés
+
+- Bouton « Annuler » dans le SnackBar de suppression (liste et détail)
+- Nombre de tâches en retard affiché dans ProgressHeader
+- US9 : menu de tri (échéance, priorité) dans l'AppBar
+- Interface entièrement en français (flutter_localizations) : calendrier de showDatePicker en français
+- Test de widget qui vérifie l'affichage en liste sur un petit écran (tester.view.physicalSize)
+
 ## Points terminés par sprint
 
 Sprint 1 : 2 / Sprint 2 : 6 / Sprint 3 : 6 / Sprint 4 : 5 / Sprint 5 : 6 / Sprint 6 : 11
