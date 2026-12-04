@@ -1,0 +1,51 @@
+import 'package:flutter/foundation.dart';
+
+import '../models/task.dart';
+
+class TaskProvider extends ChangeNotifier {
+  final List<Task> _tasks = [];
+  TaskStatus? _filter; // null = toutes les tâches
+
+  TaskStatus? get filter => _filter;
+  List<Task> get allTasks => List.unmodifiable(_tasks);
+
+  /// Tâches affichées : toutes, ou seulement celles du statut choisi.
+  List<Task> get tasks {
+    if (_filter == null) return allTasks;
+    return _tasks.where((t) => t.status == _filter).toList();
+  }
+
+  /// Nombre de tâches terminées.
+  int get doneCount => _tasks.where((t) => t.status == TaskStatus.done).length;
+
+  /// Avancement entre 0.0 et 1.0 (0 si la liste est vide).
+  double get progress => _tasks.isEmpty ? 0 : doneCount / _tasks.length;
+
+  void add(Task task) {
+    _tasks.add(task);
+    notifyListeners();
+  }
+
+  /// Remplace la tâche qui a le même id.
+  void update(Task task) {
+    final int index = _tasks.indexWhere((t) => t.id == task.id);
+    if (index == -1) return;
+    _tasks[index] = task;
+    notifyListeners();
+  }
+
+  void remove(String id) {
+    _tasks.removeWhere((t) => t.id == id);
+    notifyListeners();
+  }
+
+  /// Passe la tâche au statut suivant.
+  void changeStatus(Task task) {
+    update(task.copyWith(status: task.status.next));
+  }
+
+  void setFilter(TaskStatus? status) {
+    _filter = status;
+    notifyListeners();
+  }
+}
