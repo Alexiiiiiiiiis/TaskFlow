@@ -70,6 +70,24 @@ void main() {
     expect(provider.progress, closeTo(2 / 3, 0.001));
   });
 
+  test('setSort trie par priorité puis par échéance', () {
+    provider.add(
+      Task(
+        id: '4',
+        title: 'Urgent',
+        priority: Priority.high,
+        dueDate: DateTime(2026, 12, 1),
+      ),
+    );
+
+    provider.setSort(TaskSort.priority);
+    expect(provider.tasks.first.priority, Priority.high);
+    expect(provider.tasks.last.priority, Priority.low);
+
+    provider.setSort(TaskSort.dueDate);
+    expect(provider.tasks.map((t) => t.id), ['4', '1', '2', '3']);
+  });
+
   test('remove supprime la tâche', () {
     provider.remove('3');
 

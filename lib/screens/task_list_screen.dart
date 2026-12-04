@@ -126,6 +126,16 @@ class TaskListScreen extends StatelessWidget {
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         actions: [
+          PopupMenuButton<TaskSort>(
+            icon: const Icon(Icons.sort),
+            tooltip: 'Trier',
+            initialValue: provider.sort,
+            onSelected: (sort) => context.read<TaskProvider>().setSort(sort),
+            itemBuilder: (context) => [
+              for (final TaskSort sort in TaskSort.values)
+                PopupMenuItem(value: sort, child: Text(sort.label)),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.settings),
             tooltip: 'Paramètres',

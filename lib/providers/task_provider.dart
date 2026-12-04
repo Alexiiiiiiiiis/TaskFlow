@@ -3,20 +3,45 @@ import 'package:flutter/foundation.dart';
 import '../models/task.dart';
 import '../services/storage_service.dart';
 
+/// Ordre d'affichage des tâches (menu de tri de l'AppBar).
+enum TaskSort {
+  creation('Ordre de création'),
+  dueDate('Échéance'),
+  priority('Priorité');
+
+  const TaskSort(this.label);
+  final String label;
+}
+
 class TaskProvider extends ChangeNotifier {
   final StorageService _storage = StorageService();
   final List<Task> _tasks = [];
   TaskStatus? _filter; // null = toutes les tâches
   String _query = ''; // texte recherché, en minuscules
+  TaskSort _sort = TaskSort.creation;
   bool _isLoading = false;
 
   TaskStatus? get filter => _filter;
   String get query => _query;
+  TaskSort get sort => _sort;
   bool get isLoading => _isLoading;
   List<Task> get allTasks => List.unmodifiable(_tasks);
 
-  /// Tâches affichées : elles respectent le filtre de statut ET la recherche.
-  List<Task> get tasks => _tasks.where(_matches).toList();
+  /// Tâches affichées : elles respectent le filtre de statut ET la recherche,
+  /// dans l'ordre de tri choisi.
+  List<Task> get tasks {
+    final List<Task> result = _tasks.where(_matches).toList();
+    switch (_sort) {
+      case TaskSort.creation:
+        break;
+      case TaskSort.dueDate:
+        result.sort((a, b) => a.dueDate.compareTo(b.dueDate));
+      case TaskSort.priority:
+        // Haute d'abord : on compare les index à l'envers
+        result.sort((a, b) => b.priority.index.compareTo(a.priority.index));
+    }
+    return result;
+  }
 
   bool _matches(Task t) {
     final bool okStatus = _filter == null || t.status == _filter;
@@ -86,6 +111,11 @@ class TaskProvider extends ChangeNotifier {
 
   void setFilter(TaskStatus? status) {
     _filter = status;
+    notifyListeners();
+  }
+
+  void setSort(TaskSort sort) {
+    _sort = sort;
     notifyListeners();
   }
 
