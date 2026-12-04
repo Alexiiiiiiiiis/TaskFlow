@@ -63,26 +63,55 @@ class TaskListScreen extends StatelessWidget {
         ),
       );
     }
-    return ListView.builder(
-      itemCount: tasks.length,
-      itemBuilder: (context, index) {
-        final Task task = tasks[index];
-        return Dismissible(
-          key: ValueKey(task.id), // l'id, jamais l'index
-          direction: DismissDirection.endToStart,
-          background: Container(
-            color: Colors.red,
-            alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: 16),
-            child: const Icon(Icons.delete, color: Colors.white),
+    // Petit écran : liste ; grand écran (≥ 600 px) : grille de cartes
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 600) {
+          return ListView.builder(
+            itemCount: tasks.length,
+            itemBuilder: (context, index) => _buildItem(context, tasks[index]),
+          );
+        }
+        return GridView.builder(
+          padding: const EdgeInsets.all(8),
+          gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+            maxCrossAxisExtent: 360,
+            mainAxisExtent: 96,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
           ),
-          onDismissed: (direction) => _deleteTask(context, task),
-          child: TaskTile(
-            task: task,
-            onTap: () => AppRoutes.toDetail(context: context, task: task),
-          ),
+          itemCount: tasks.length,
+          itemBuilder: (context, index) =>
+              _buildItem(context, tasks[index], asCard: true),
         );
       },
+    );
+  }
+
+  /// Une tâche, utilisée par la liste ET par la grille (balayage = suppression).
+  Widget _buildItem(BuildContext context, Task task, {bool asCard = false}) {
+    final Widget tile = TaskTile(
+      task: task,
+      onTap: () => AppRoutes.toDetail(context: context, task: task),
+    );
+
+    return Dismissible(
+      key: ValueKey(task.id), // l'id, jamais l'index
+      direction: DismissDirection.endToStart,
+      background: Container(
+        color: Colors.red,
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 16),
+        child: const Icon(Icons.delete, color: Colors.white),
+      ),
+      onDismissed: (direction) => _deleteTask(context, task),
+      child: asCard
+          ? Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: Center(child: tile),
+            )
+          : tile,
     );
   }
 

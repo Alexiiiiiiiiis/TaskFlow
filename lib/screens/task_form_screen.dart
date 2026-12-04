@@ -89,61 +89,72 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TextFormField(
-              controller: _titleCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Titre',
-                border: OutlineInputBorder(),
-              ),
-              validator: (v) {
-                final String value = v?.trim() ?? '';
-                if (value.isEmpty) return 'Le titre est obligatoire';
-                if (value.length < 3) return '3 caractères minimum';
-                return null; // null = valide
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _descriptionCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Description (facultative)',
-                border: OutlineInputBorder(),
-              ),
-              maxLines: 3,
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<Priority>(
-              initialValue: _priority,
-              decoration: const InputDecoration(
-                labelText: 'Priorité',
-                border: OutlineInputBorder(),
-              ),
-              items: Priority.values
-                  .map((p) => DropdownMenuItem(value: p, child: Text(p.label)))
-                  .toList(),
-              onChanged: (p) {
-                if (p != null) setState(() => _priority = p);
-              },
-            ),
-            const SizedBox(height: 16),
-            Row(
+      // Sur grand écran, le formulaire ne dépasse pas 600 px de large
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
               children: [
-                Expanded(child: Text('Échéance : $dueDate')),
-                TextButton.icon(
-                  onPressed: _pickDate,
-                  icon: const Icon(Icons.calendar_today),
-                  label: const Text('Choisir'),
+                TextFormField(
+                  controller: _titleCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Titre',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (v) {
+                    final String value = v?.trim() ?? '';
+                    if (value.isEmpty) return 'Le titre est obligatoire';
+                    if (value.length < 3) return '3 caractères minimum';
+                    return null; // null = valide
+                  },
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _descriptionCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Description (facultative)',
+                    border: OutlineInputBorder(),
+                  ),
+                  maxLines: 3,
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<Priority>(
+                  initialValue: _priority,
+                  decoration: const InputDecoration(
+                    labelText: 'Priorité',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: Priority.values
+                      .map(
+                        (p) => DropdownMenuItem(value: p, child: Text(p.label)),
+                      )
+                      .toList(),
+                  onChanged: (p) {
+                    if (p != null) setState(() => _priority = p);
+                  },
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(child: Text('Échéance : $dueDate')),
+                    TextButton.icon(
+                      onPressed: _pickDate,
+                      icon: const Icon(Icons.calendar_today),
+                      label: const Text('Choisir'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: _submit,
+                  child: const Text('Enregistrer'),
                 ),
               ],
             ),
-            const SizedBox(height: 24),
-            FilledButton(onPressed: _submit, child: const Text('Enregistrer')),
-          ],
+          ),
         ),
       ),
     );
