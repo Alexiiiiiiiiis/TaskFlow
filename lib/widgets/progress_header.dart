@@ -20,10 +20,16 @@ class ProgressHeader extends StatelessWidget {
         children: [
           Text('$done / $total tâches terminées ($percent %)'),
           const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: provider.progress,
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(4),
+          // La barre glisse vers la nouvelle valeur au lieu de sauter
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: provider.progress),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeOut,
+            builder: (context, value, child) => LinearProgressIndicator(
+              value: value,
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
         ],
       ),

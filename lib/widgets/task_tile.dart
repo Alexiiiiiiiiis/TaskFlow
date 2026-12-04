@@ -45,7 +45,15 @@ class TaskTile extends StatelessWidget {
         style: TextStyle(color: task.isOverdue ? colors.error : null),
       ),
       trailing: IconButton(
-        icon: Icon(statusIcon()),
+        // L'icône « rebondit » quand le statut change.
+        // La clé est obligatoire : sans elle, Flutter croit que c'est la même
+        // Icon et n'anime rien.
+        icon: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          transitionBuilder: (child, animation) =>
+              ScaleTransition(scale: animation, child: child),
+          child: Icon(statusIcon(), key: ValueKey(task.status)),
+        ),
         tooltip: 'Passer à « ${task.status.next.label} »',
         onPressed: () => context.read<TaskProvider>().changeStatus(task),
       ),
