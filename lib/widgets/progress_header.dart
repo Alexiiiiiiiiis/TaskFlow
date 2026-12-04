@@ -12,6 +12,7 @@ class ProgressHeader extends StatelessWidget {
     final int total = provider.allTasks.length;
     final int done = provider.doneCount;
     final int percent = (provider.progress * 100).round();
+    final int overdue = provider.overdueCount;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -19,6 +20,12 @@ class ProgressHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('$done / $total tâches terminées ($percent %)'),
+          // Affiché seulement s'il y a des tâches en retard
+          if (overdue > 0)
+            Text(
+              overdue == 1 ? '1 tâche en retard' : '$overdue tâches en retard',
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
           const SizedBox(height: 8),
           // La barre glisse vers la nouvelle valeur au lieu de sauter
           TweenAnimationBuilder<double>(

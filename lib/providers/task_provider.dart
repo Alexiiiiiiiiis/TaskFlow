@@ -63,6 +63,9 @@ class TaskProvider extends ChangeNotifier {
   /// Nombre de tâches terminées.
   int get doneCount => _tasks.where((t) => t.status == TaskStatus.done).length;
 
+  /// Nombre de tâches en retard (échéance passée et pas terminées).
+  int get overdueCount => _tasks.where((t) => t.isOverdue).length;
+
   /// Avancement entre 0.0 et 1.0 (0 si la liste est vide).
   double get progress => _tasks.isEmpty ? 0 : doneCount / _tasks.length;
 

@@ -103,4 +103,27 @@ void main() {
 
     expect(provider.allTasks.map((t) => t.id), ['1', '2', '3']);
   });
+
+  test('overdueCount compte les tâches en retard non terminées', () {
+    final int before = provider.overdueCount;
+    provider.add(
+      Task(
+        id: '4',
+        title: 'En retard',
+        priority: Priority.low,
+        dueDate: DateTime(2020, 1, 1),
+      ),
+    );
+    provider.add(
+      Task(
+        id: '5',
+        title: 'En retard mais terminée',
+        priority: Priority.low,
+        status: TaskStatus.done,
+        dueDate: DateTime(2020, 1, 1),
+      ),
+    );
+
+    expect(provider.overdueCount, before + 1);
+  });
 }
