@@ -32,6 +32,60 @@ class TaskListScreen extends StatelessWidget {
     );
   }
 
+  /// Rangée de filtres : Toutes, À faire, En cours, Terminé.
+  Widget _buildFilters(BuildContext context) {
+    final TaskProvider provider = context.watch<TaskProvider>();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        children: [
+          ChoiceChip(
+            label: const Text('Toutes'),
+            selected: provider.filter == null,
+            onSelected: (_) => provider.setFilter(null),
+          ),
+          for (final TaskStatus status in TaskStatus.values)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: ChoiceChip(
+                label: Text(status.label),
+                selected: provider.filter == status,
+                onSelected: (_) => provider.setFilter(status),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildList(BuildContext context, List<Task> tasks) {
+    if (tasks.isEmpty) {
+      return const Center(child: Text('Aucune tâche pour le moment'));
+    }
+    return ListView.builder(
+      itemCount: tasks.length,
+      itemBuilder: (context, index) {
+        final Task task = tasks[index];
+        return Dismissible(
+          key: ValueKey(task.id), // l'id, jamais l'index
+          direction: DismissDirection.endToStart,
+          background: Container(
+            color: Colors.red,
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 16),
+            child: const Icon(Icons.delete, color: Colors.white),
+          ),
+          onDismissed: (direction) => _deleteTask(context, task),
+          child: TaskTile(
+            task: task,
+            onTap: () => _openForm(context, task),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<Task> tasks = context.watch<TaskProvider>().tasks;
@@ -42,29 +96,12 @@ class TaskListScreen extends StatelessWidget {
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
-      body: tasks.isEmpty
-          ? const Center(child: Text('Aucune tâche pour le moment'))
-          : ListView.builder(
-              itemCount: tasks.length,
-              itemBuilder: (context, index) {
-                final Task task = tasks[index];
-                return Dismissible(
-                  key: ValueKey(task.id), // l'id, jamais l'index
-                  direction: DismissDirection.endToStart,
-                  background: Container(
-                    color: Colors.red,
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 16),
-                    child: const Icon(Icons.delete, color: Colors.white),
-                  ),
-                  onDismissed: (direction) => _deleteTask(context, task),
-                  child: TaskTile(
-                    task: task,
-                    onTap: () => _openForm(context, task),
-                  ),
-                );
-              },
-            ),
+      body: Column(
+        children: [
+          _buildFilters(context),
+          Expanded(child: _buildList(context, tasks)),
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(context),
         tooltip: 'Nouvelle tâche',
