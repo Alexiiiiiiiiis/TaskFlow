@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/task.dart';
 import '../widgets/task_tile.dart';
+import 'task_form_screen.dart';
 
 class TaskListScreen extends StatefulWidget {
   const TaskListScreen({super.key});
@@ -34,6 +35,18 @@ class _TaskListScreenState extends State<TaskListScreen> {
     ),
   ];
 
+  Future<void> _addTask() async {
+    final Task? task = await Navigator.push<Task>(
+      context,
+      MaterialPageRoute(builder: (context) => const TaskFormScreen()),
+    );
+    if (task == null) return; // retour sans enregistrer
+
+    setState(() {
+      _tasks.add(task);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -48,6 +61,11 @@ class _TaskListScreenState extends State<TaskListScreen> {
               itemCount: _tasks.length,
               itemBuilder: (context, index) => TaskTile(task: _tasks[index]),
             ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _addTask,
+        tooltip: 'Nouvelle tâche',
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }
