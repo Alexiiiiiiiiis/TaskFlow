@@ -47,8 +47,16 @@ class TaskDetailScreen extends StatelessWidget {
     final TaskProvider provider = context.read<TaskProvider>();
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context);
-    provider.remove(task.id);
-    messenger.showSnackBar(const SnackBar(content: Text('Tâche supprimée')));
+    final int index = provider.remove(task.id);
+    messenger.showSnackBar(
+      SnackBar(
+        content: const Text('Tâche supprimée'),
+        action: SnackBarAction(
+          label: 'Annuler',
+          onPressed: () => provider.restore(task, index),
+        ),
+      ),
+    );
   }
 
   Widget infoRow(IconData icon, String label, String value, {Color? color}) {

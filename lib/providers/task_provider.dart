@@ -98,8 +98,23 @@ class TaskProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void remove(String id) {
-    _tasks.removeWhere((t) => t.id == id);
+  /// Supprime la tâche et renvoie sa position (utile pour « Annuler »).
+  int remove(String id) {
+    final int index = _tasks.indexWhere((t) => t.id == id);
+    if (index == -1) return -1;
+    _tasks.removeAt(index);
+    _save();
+    notifyListeners();
+    return index;
+  }
+
+  /// Remet une tâche supprimée à sa place (bouton « Annuler » du SnackBar).
+  void restore(Task task, int index) {
+    if (index < 0 || index > _tasks.length) {
+      _tasks.add(task);
+    } else {
+      _tasks.insert(index, task);
+    }
     _save();
     notifyListeners();
   }

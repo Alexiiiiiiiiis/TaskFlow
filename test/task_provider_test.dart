@@ -94,4 +94,13 @@ void main() {
     expect(provider.findById('3'), isNull);
     expect(provider.allTasks.length, 2);
   });
+
+  test('restore remet la tâche supprimée à sa place', () {
+    final Task task = provider.findById('2')!;
+    final int index = provider.remove('2');
+
+    provider.restore(task, index);
+
+    expect(provider.allTasks.map((t) => t.id), ['1', '2', '3']);
+  });
 }

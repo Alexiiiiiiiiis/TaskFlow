@@ -19,10 +19,17 @@ class TaskListScreen extends StatelessWidget {
   }
 
   void _deleteTask(BuildContext context, Task task) {
-    context.read<TaskProvider>().remove(task.id);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Tâche supprimée')));
+    final TaskProvider provider = context.read<TaskProvider>();
+    final int index = provider.remove(task.id);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Tâche supprimée'),
+        action: SnackBarAction(
+          label: 'Annuler',
+          onPressed: () => provider.restore(task, index),
+        ),
+      ),
+    );
   }
 
   /// Rangée de filtres : Toutes, À faire, En cours, Terminé.

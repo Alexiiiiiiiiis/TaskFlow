@@ -105,6 +105,23 @@ void main() {
     );
   });
 
+  testWidgets('« Annuler » dans le SnackBar remet la tâche supprimée', (
+    tester,
+  ) async {
+    final TaskProvider provider = await pumpApp(tester);
+    provider.add(newTask('1', 'Tâche à supprimer'));
+    await tester.pumpAndSettle();
+
+    // balayage vers la gauche pour supprimer
+    await tester.drag(find.text('Tâche à supprimer'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Tâche à supprimer'), findsNothing);
+
+    await tester.tap(find.text('Annuler'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tâche à supprimer'), findsOneWidget);
+  });
+
   testWidgets('petit écran : liste ; grand écran : grille', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 800);
