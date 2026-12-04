@@ -19,6 +19,14 @@ class TaskProvider extends ChangeNotifier {
     return _tasks.where((t) => t.status == _filter).toList();
   }
 
+  /// La tâche qui a cet id, ou null si elle n'existe plus.
+  Task? findById(String id) {
+    for (final Task task in _tasks) {
+      if (task.id == id) return task;
+    }
+    return null;
+  }
+
   /// Nombre de tâches terminées.
   int get doneCount => _tasks.where((t) => t.status == TaskStatus.done).length;
 

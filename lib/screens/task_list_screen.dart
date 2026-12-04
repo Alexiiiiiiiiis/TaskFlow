@@ -1,29 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../app_routes.dart';
 import '../models/task.dart';
 import '../providers/task_provider.dart';
 import '../widgets/progress_header.dart';
 import '../widgets/task_tile.dart';
-import 'task_form_screen.dart';
 
 class TaskListScreen extends StatelessWidget {
   const TaskListScreen({super.key});
 
-  /// Ouvre le formulaire : création si [task] est null, sinon modification.
-  Future<void> _openForm(BuildContext context, [Task? task]) async {
-    final Task? result = await Navigator.push<Task>(
-      context,
-      MaterialPageRoute(builder: (context) => TaskFormScreen(task: task)),
-    );
-    if (result == null || !context.mounted) return;
-
-    final TaskProvider provider = context.read<TaskProvider>();
-    if (task == null) {
-      provider.add(result);
-    } else {
-      provider.update(result);
-    }
+  /// Ouvre le formulaire en création (la modification passe par le détail).
+  Future<void> _addTask(BuildContext context) async {
+    final Task? task = await AppRoutes.toForm(context: context);
+    if (task == null || !context.mounted) return;
+    context.read<TaskProvider>().add(task);
   }
 
   void _deleteTask(BuildContext context, Task task) {
@@ -78,7 +69,10 @@ class TaskListScreen extends StatelessWidget {
             child: const Icon(Icons.delete, color: Colors.white),
           ),
           onDismissed: (direction) => _deleteTask(context, task),
-          child: TaskTile(task: task, onTap: () => _openForm(context, task)),
+          child: TaskTile(
+            task: task,
+            onTap: () => AppRoutes.toDetail(context: context, task: task),
+          ),
         );
       },
     );
@@ -105,7 +99,7 @@ class TaskListScreen extends StatelessWidget {
               ],
             ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _openForm(context),
+        onPressed: () => _addTask(context),
         tooltip: 'Nouvelle tâche',
         child: const Icon(Icons.add),
       ),

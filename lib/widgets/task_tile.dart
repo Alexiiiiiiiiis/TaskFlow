@@ -4,23 +4,13 @@ import 'package:provider/provider.dart';
 
 import '../models/task.dart';
 import '../providers/task_provider.dart';
+import 'priority_dot.dart';
 
 class TaskTile extends StatelessWidget {
   final Task task;
   final VoidCallback? onTap;
 
   const TaskTile({super.key, required this.task, this.onTap});
-
-  Color priorityColor() {
-    switch (task.priority) {
-      case Priority.low:
-        return Colors.green;
-      case Priority.medium:
-        return Colors.orange;
-      case Priority.high:
-        return Colors.red;
-    }
-  }
 
   IconData statusIcon() {
     switch (task.status) {
@@ -39,9 +29,11 @@ class TaskTile extends StatelessWidget {
     final String dueDate = DateFormat('dd/MM/yyyy').format(task.dueDate);
 
     return ListTile(
-      leading: CircleAvatar(radius: 8, backgroundColor: priorityColor()),
+      leading: PriorityDot(task: task),
       title: Text(
         task.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           decoration: isDone ? TextDecoration.lineThrough : null,
           color: isDone ? Colors.grey : null,
