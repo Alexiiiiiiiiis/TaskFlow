@@ -5,8 +5,9 @@ import '../models/task.dart';
 
 class TaskTile extends StatelessWidget {
   final Task task;
+  final VoidCallback? onTap;
 
-  const TaskTile({super.key, required this.task});
+  const TaskTile({super.key, required this.task, this.onTap});
 
   Color priorityColor() {
     switch (task.priority) {
@@ -40,6 +41,7 @@ class TaskTile extends StatelessWidget {
         'Échéance $dueDate',
         style: TextStyle(color: task.isOverdue ? Colors.red : null),
       ),
+      onTap: onTap,
     );
   }
 }

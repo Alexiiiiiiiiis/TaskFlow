@@ -35,16 +35,31 @@ class _TaskListScreenState extends State<TaskListScreen> {
     ),
   ];
 
-  Future<void> _addTask() async {
-    final Task? task = await Navigator.push<Task>(
+  /// Ouvre le formulaire : création si [task] est null, sinon modification.
+  Future<void> _openForm([Task? task]) async {
+    final Task? result = await Navigator.push<Task>(
       context,
-      MaterialPageRoute(builder: (context) => const TaskFormScreen()),
+      MaterialPageRoute(builder: (context) => TaskFormScreen(task: task)),
     );
-    if (task == null) return; // retour sans enregistrer
+    if (result == null) return; // retour sans enregistrer
 
     setState(() {
-      _tasks.add(task);
+      final int index = _tasks.indexWhere((t) => t.id == result.id);
+      if (index == -1) {
+        _tasks.add(result);
+      } else {
+        _tasks[index] = result;
+      }
     });
+  }
+
+  void _deleteTask(Task task) {
+    setState(() {
+      _tasks.removeWhere((t) => t.id == task.id);
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Tâche supprimée')),
+    );
   }
 
   @override
@@ -59,10 +74,27 @@ class _TaskListScreenState extends State<TaskListScreen> {
           ? const Center(child: Text('Aucune tâche pour le moment'))
           : ListView.builder(
               itemCount: _tasks.length,
-              itemBuilder: (context, index) => TaskTile(task: _tasks[index]),
+              itemBuilder: (context, index) {
+                final Task task = _tasks[index];
+                return Dismissible(
+                  key: ValueKey(task.id), // l'id, jamais l'index
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    color: Colors.red,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 16),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  onDismissed: (direction) => _deleteTask(task),
+                  child: TaskTile(
+                    task: task,
+                    onTap: () => _openForm(task),
+                  ),
+                );
+              },
             ),
       floatingActionButton: FloatingActionButton(
-        onPressed: _addTask,
+        onPressed: () => _openForm(),
         tooltip: 'Nouvelle tâche',
         child: const Icon(Icons.add),
       ),
