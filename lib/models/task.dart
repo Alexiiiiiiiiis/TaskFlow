@@ -36,6 +36,24 @@ class Task {
     required this.dueDate,
   });
 
+  factory Task.fromJson(Map<String, dynamic> json) => Task(
+    id: json['id'] as String,
+    title: json['title'] as String,
+    description: json['description'] as String? ?? '',
+    priority: Priority.values.byName(json['priority'] as String),
+    status: TaskStatus.values.byName(json['status'] as String),
+    dueDate: DateTime.parse(json['dueDate'] as String),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'title': title,
+    'description': description,
+    'priority': priority.name,
+    'status': status.name,
+    'dueDate': dueDate.toIso8601String(),
+  };
+
   /// Vrai si l'échéance est avant aujourd'hui et que la tâche n'est pas terminée.
   bool get isOverdue {
     final DateTime now = DateTime.now();

@@ -54,7 +54,8 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
   }
 
   void _submit() {
-    if (!_formKey.currentState!.validate()) return; // champ invalide : on s'arrête
+    // champ invalide : on s'arrête
+    if (!_formKey.currentState!.validate()) return;
 
     final String title = _titleCtrl.text.trim();
     final String description = _descriptionCtrl.text.trim();
@@ -141,10 +142,7 @@ class _TaskFormScreenState extends State<TaskFormScreen> {
               ],
             ),
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _submit,
-              child: const Text('Enregistrer'),
-            ),
+            FilledButton(onPressed: _submit, child: const Text('Enregistrer')),
           ],
         ),
       ),

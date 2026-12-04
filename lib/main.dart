@@ -5,9 +5,10 @@ import 'providers/task_provider.dart';
 import 'screens/task_list_screen.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(
     ChangeNotifierProvider(
-      create: (_) => TaskProvider(),
+      create: (_) => TaskProvider()..init(),
       child: const TaskFlowApp(),
     ),
   );

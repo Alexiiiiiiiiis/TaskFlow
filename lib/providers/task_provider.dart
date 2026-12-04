@@ -1,12 +1,16 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/task.dart';
+import '../services/storage_service.dart';
 
 class TaskProvider extends ChangeNotifier {
+  final StorageService _storage = StorageService();
   final List<Task> _tasks = [];
   TaskStatus? _filter; // null = toutes les tâches
+  bool _isLoading = false;
 
   TaskStatus? get filter => _filter;
+  bool get isLoading => _isLoading;
   List<Task> get allTasks => List.unmodifiable(_tasks);
 
   /// Tâches affichées : toutes, ou seulement celles du statut choisi.
@@ -21,8 +25,26 @@ class TaskProvider extends ChangeNotifier {
   /// Avancement entre 0.0 et 1.0 (0 si la liste est vide).
   double get progress => _tasks.isEmpty ? 0 : doneCount / _tasks.length;
 
+  /// Charge les tâches enregistrées au démarrage de l'application.
+  Future<void> init() async {
+    _isLoading = true;
+    notifyListeners();
+
+    final List<Task> saved = await _storage.load();
+    _tasks
+      ..clear()
+      ..addAll(saved);
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  /// Sauvegarde automatique après chaque modification.
+  Future<void> _save() => _storage.save(_tasks);
+
   void add(Task task) {
     _tasks.add(task);
+    _save();
     notifyListeners();
   }
 
@@ -31,15 +53,17 @@ class TaskProvider extends ChangeNotifier {
     final int index = _tasks.indexWhere((t) => t.id == task.id);
     if (index == -1) return;
     _tasks[index] = task;
+    _save();
     notifyListeners();
   }
 
   void remove(String id) {
     _tasks.removeWhere((t) => t.id == id);
+    _save();
     notifyListeners();
   }
 
-  /// Passe la tâche au statut suivant.
+  /// Passe la tâche au statut suivant (la sauvegarde se fait dans update).
   void changeStatus(Task task) {
     update(task.copyWith(status: task.status.next));
   }

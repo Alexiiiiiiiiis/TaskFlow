@@ -39,10 +39,7 @@ class TaskTile extends StatelessWidget {
     final String dueDate = DateFormat('dd/MM/yyyy').format(task.dueDate);
 
     return ListTile(
-      leading: CircleAvatar(
-        radius: 8,
-        backgroundColor: priorityColor(),
-      ),
+      leading: CircleAvatar(radius: 8, backgroundColor: priorityColor()),
       title: Text(
         task.title,
         style: TextStyle(

@@ -28,9 +28,9 @@ class TaskListScreen extends StatelessWidget {
 
   void _deleteTask(BuildContext context, Task task) {
     context.read<TaskProvider>().remove(task.id);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Tâche supprimée')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Tâche supprimée')));
   }
 
   /// Rangée de filtres : Toutes, À faire, En cours, Terminé.
@@ -78,10 +78,7 @@ class TaskListScreen extends StatelessWidget {
             child: const Icon(Icons.delete, color: Colors.white),
           ),
           onDismissed: (direction) => _deleteTask(context, task),
-          child: TaskTile(
-            task: task,
-            onTap: () => _openForm(context, task),
-          ),
+          child: TaskTile(task: task, onTap: () => _openForm(context, task)),
         );
       },
     );
@@ -89,7 +86,8 @@ class TaskListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<Task> tasks = context.watch<TaskProvider>().tasks;
+    final TaskProvider provider = context.watch<TaskProvider>();
+    final List<Task> tasks = provider.tasks;
 
     return Scaffold(
       appBar: AppBar(
@@ -97,13 +95,15 @@ class TaskListScreen extends StatelessWidget {
         centerTitle: true,
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
-      body: Column(
-        children: [
-          const ProgressHeader(),
-          _buildFilters(context),
-          Expanded(child: _buildList(context, tasks)),
-        ],
-      ),
+      body: provider.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Column(
+              children: [
+                const ProgressHeader(),
+                _buildFilters(context),
+                Expanded(child: _buildList(context, tasks)),
+              ],
+            ),
       floatingActionButton: FloatingActionButton(
         onPressed: () => _openForm(context),
         tooltip: 'Nouvelle tâche',
